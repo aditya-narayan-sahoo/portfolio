@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import MobileNavDock from './components/MobileNavDock';
 import Footer from './components/Footer';
 import ResumeModal from './components/ResumeModal';
 import ScrollToTop from './components/ScrollToTop';
@@ -59,11 +58,15 @@ export default function App() {
         <Navbar onOpenResume={() => setIsResumeOpen(true)} />
 
         {/* Multi-Page Routes */}
-        <main className="main-content-router">
+        <a className="skip-link" href="#main-content" onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main-content')?.focus();
+        }}>Skip to content</a>
+        <main id="main-content" className="main-content-router" tabIndex={-1}>
           <Routes>
             <Route 
               path="/" 
-              element={<HomePage onOpenResume={() => setIsResumeOpen(true)} />} 
+              element={<HomePage />}
             />
             <Route 
               path="/pipeline" 
@@ -99,8 +102,6 @@ export default function App() {
           onClose={() => setIsResumeOpen(false)} 
         />
 
-        {/* Mobile Floating Bottom Navigation Dock */}
-        <MobileNavDock />
       </div>
     </HashRouter>
   );

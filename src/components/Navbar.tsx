@@ -1,113 +1,43 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { 
-  Home,
-  Layers, 
-  Briefcase, 
-  Award, 
-  Mail, 
-  FileText, 
-  Sun,
-  Moon
-} from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
+
+const navLinks = [
+  { name: 'Architecture', to: '/pipeline' },
+  { name: 'Work', to: '/experience' },
+  { name: 'Skills', to: '/credentials' },
+  { name: 'Contact', to: '/contact' },
+];
 
 interface NavbarProps {
   onOpenResume: () => void;
 }
 
 export default function Navbar({ onOpenResume }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'dark';
-  });
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+  const nextTheme = theme === 'light' ? 'dark' : 'light';
 
   useEffect(() => {
-    if (theme === 'light') {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('light');
-    } else {
-      document.documentElement.classList.remove('light');
-      document.documentElement.classList.add('dark');
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('light', theme === 'light');
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 30);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = [
-    { name: 'Home', to: '/', icon: Home, end: true },
-    { name: 'Architecture', to: '/pipeline', icon: Layers },
-    { name: 'Work', to: '/experience', icon: Briefcase },
-    { name: 'Skills', to: '/credentials', icon: Award },
-    { name: 'Contact', to: '/contact', icon: Mail }
-  ];
-
   return (
-    <nav className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
-      <div className="container nav-container">
-        {/* Brand */}
-        <Link to="/" className="nav-brand">
-          <div className="brand-monogram">
-            <span>AS</span>
-          </div>
-          <span className="brand-name">Aditya N. Sahoo</span>
-        </Link>
-
-        {/* Desktop Navigation */}
-        <div className="nav-links">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            return (
-              <NavLink
-                key={link.name}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                <Icon size={15} />
-                <span>{link.name}</span>
-              </NavLink>
-            );
-          })}
-        </div>
-
-        {/* Header Actions */}
-        <div className="nav-actions">
-          <button 
-            className="nav-btn nav-btn-cv"
-            onClick={onOpenResume}
-            title="View CV"
-          >
-            <FileText size={14} />
-            <span>CV</span>
+    <header className="site-masthead">
+      <div className="container masthead-inner">
+        <Link to="/" className="masthead-name">Aditya N. Sahoo</Link>
+        <nav className="masthead-links" aria-label="Main navigation">
+          {navLinks.map(({ name, to }) => <NavLink key={to} to={to}>{name}</NavLink>)}
+        </nav>
+        <div className="masthead-actions">
+          <button type="button" onClick={onOpenResume}>View CV</button>
+          <button type="button" className="masthead-theme" onClick={() => setTheme(nextTheme)}
+            aria-label={`Switch to ${nextTheme} theme`}>
+            {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
           </button>
-
-          {/* Dark/Light Theme Toggle */}
-          <button 
-            className="btn-theme-toggle"
-            onClick={toggleTheme}
-            title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-            aria-label="Toggle color theme"
-          >
-            {theme === 'dark' ? <Sun size={16} className="text-amber" /> : <Moon size={16} className="text-cyan" />}
-          </button>
-
-          <Link to="/contact" className="nav-btn nav-btn-connect">
-            <span>Connect</span>
-          </Link>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
